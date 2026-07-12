@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .riwayat-wrapper { padding: 40px 20px; display: flex; justify-content: center; }
+    
+    .glass-table-container {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        border-radius: 15px;
+        padding: 30px;
+        width: 100%;
+        max-width: 900px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .glass-table-container h2 { color: #5c3a21; margin-bottom: 20px; font-weight: 700; text-align: center; }
+
+    /* --- TABEL STYLING --- */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background: #a87233; color: white; padding: 12px; text-align: left; font-weight: 600; }
+    td { padding: 12px; border-bottom: 1px solid #eee; color: #333; font-size: 14px; }
+    tr:hover { background: rgba(168, 114, 51, 0.05); }
+
+    /* Responsive Table */
+    @media (max-width: 600px) {
+        table, thead, tbody, th, td, tr { display: block; }
+        th { display: none; }
+        td { position: relative; padding-left: 50%; text-align: right; }
+        td::before { content: attr(data-label); position: absolute; left: 15px; font-weight: 600; text-align: left; color: #a87233; }
+    }
+</style>
+
+<div class="riwayat-wrapper">
+    <div class="glass-table-container">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Diagnosis</h2>
+        
+        {% if riwayat %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        {% if session.role == 'admin' %}<th>Username</th>{% endif %}
+                        <th>Hasil Penyakit</th>
+                        <th>Keyakinan (CF)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in riwayat %}
+                    <tr>
+                        <td data-label="No">{{ loop.index }}</td>
+                        <td data-label="Tanggal">{{ r.tanggal }}</td>
+                        {% if session.role == 'admin' %}<td data-label="User"><strong>{{ r.username }}</strong></td>{% endif %}
+                        <td data-label="Penyakit">{{ r.hasil_penyakit }}</td>
+                        <td data-label="Persentase">
+                            <span style="background: #ebdcb9; color: #5c3a21; padding: 3px 8px; border-radius: 5px; font-weight: 600;">
+                                {{ "%.2f"|format(r.nilai_cf) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="text-align: center; color: #777; margin-top: 20px;">Belum ada riwayat diagnosis.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

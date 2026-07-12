@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+
+    .diag-wrapper { display: flex; justify-content: center; align-items: center; min-height: 80vh; padding: 20px; }
+    
+    .glass-card-diag {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        box-sizing: border-box; 
+    }
+
+
+    .step-badge { background: #ebdcb9; color: #5c3a21; padding: 5px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; display: inline-block; margin-bottom: 15px; }
+    
+    .question-text { font-size: 22px; color: #333; font-weight: 600; margin-bottom: 20px; line-height: 1.4; }
+
+    .diag-image-container {
+        width: 100%;
+        max-height: 250px; 
+        overflow: hidden;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(0,0,0,0.02); 
+        border: 1px solid #eee;
+    }
+    
+    .diag-image {
+        max-width: 100%;
+        max-height: 250px;
+        object-fit: cover; 
+        border-radius: 12px;
+    }
+
+
+    .cf-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; text-align: left; }
+    .cf-label {
+        display: block; padding: 12px 20px; background: rgba(0,0,0,0.03); border: 1px solid #ddd;
+        border-radius: 10px; cursor: pointer; transition: 0.2s; font-weight: 500; font-size: 15px;
+    }
+    .cf-label:hover { background: rgba(168, 114, 51, 0.1); border-color: #a87233; }
+    
+    .btn-submit { width: 100%; padding: 12px; background: #a87233; color: white; border: none; border-radius: 10px; font-weight: 600; font-size: 16px; cursor: pointer; transition: 0.3s; }
+    .btn-submit:hover { background: #8e5f29; }
+
+    .result-title { color: #27ae60; font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+    .result-box { background: rgba(255,255,255,0.9); padding: 20px; border-radius: 12px; border-left: 5px solid #a87233; text-align: left; margin: 20px 0; }
+    .btn-reset { display: inline-block; background: #111; color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; margin-top: 15px; }
+
+    @media (max-width: 600px) {
+        .diag-wrapper { padding: 15px; }
+        .glass-card-diag { padding: 25px 15px; }
+        
+        .step-badge { font-size: 12px; padding: 4px 12px; margin-bottom: 10px; }
+        
+        .question-text { font-size: 17px; margin-bottom: 15px; }
+        
+        .diag-image-container { max-height: 180px; } 
+        .diag-image { max-height: 180px; }
+        
+        .cf-label { padding: 10px 15px; font-size: 14px; }
+        .btn-submit { font-size: 15px; padding: 10px; }
+  
+        .result-title { font-size: 22px; }
+        .result-box { padding: 15px; }
+        .result-box h3 { font-size: 18px; }
+    }
+</style>
+
+<div class="diag-wrapper">
+    <div class="glass-card-diag">
+        
+        {% if selesai %}
+            {% if penyakit_tertinggi %}
+                <h2 class="result-title">Diagnosis Selesai!</h2>
+                <p style="font-size: 14px; color: #555;">Berdasarkan gejala yang dipilih, kemungkinan penyakit kucing Anda adalah:</p>
+                
+                <div class="result-box">
+                    <h3 style="color: #a87233; margin-bottom: 15px;">{{ penyakit_tertinggi.nama_penyakit }}</h3>
+                    
+                    {% if penyakit_tertinggi.gambar %}
+                    <div class="diag-image-container">
+                        <img src="{{ url_for('static', filename=penyakit_tertinggi.gambar) }}" 
+                             alt="Gambar {{ penyakit_tertinggi.nama_penyakit }}" 
+                             class="diag-image">
+                    </div>
+                    {% endif %}
+                    
+                    <p style="font-size: 14px; color: #555; margin-bottom: 10px;"><strong>Tingkat Keyakinan:</strong> {{ "%.2f"|format(penyakit_tertinggi.persentase) }}%</p>
+                    
+                    <p style="font-size: 14px; line-height: 1.6; text-align: justify;"><strong>Deskripsi:</strong><br> {{ penyakit_tertinggi.deskripsi|nl2br }}</p>
+                                        
+<hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+                                        
+<p style="font-size: 14px; line-height: 1.6; text-align: left;"><strong>Saran Penanganan:</strong><br> {{ penyakit_tertinggi.solusi|nl2br}}</p>
+                </div>
+            {% else %}
+                <h2 style="color: #d9534f; margin-bottom: 15px;" class="result-title">Penyakit Tidak Terdeteksi</h2>
+                <p style="color: #555; font-size: 14px;">Sistem belum bisa menyimpulkan penyakit kulit kucing Anda berdasarkan jawaban yang diberikan. Disarankan untuk segera membawa kucing Anda ke dokter hewan.</p>
+            {% endif %}
+            
+            <a href="/diagnosis?reset=true" class="btn-reset"><i class="fa-solid fa-rotate-right"></i> Ulangi Diagnosis</a>
+
+        {% else %}
+            <span class="step-badge">Pertanyaan ke-{{ step }}</span>
+            <div class="question-text">Apakah kucing Anda mengalami: <br> <span style="color: #a87233;">"{{ gejala.nama_gejala }}"</span>?</div>
+            
+            {% if gejala.gambar %}
+            <div class="diag-image-container">
+                <img src="{{ url_for('static', filename=gejala.gambar) }}" 
+                     alt="Gambar {{ gejala.nama_gejala }}" 
+                     class="diag-image">
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="/diagnosis">
+                <input type="hidden" name="kode_gejala" value="{{ gejala.kode_gejala }}">
+                
+                <div class="cf-options">
+                    <label class="cf-label"><input type="radio" name="jawaban" value="1.0" required> Sangat Yakin</label>
+                    <label class="cf-label"><input type="radio" name="jawaban" value="0.8"> Yakin</label>
+                    <label class="cf-label"><input type="radio" name="jawaban" value="0.6"> Cukup Yakin</label>
+                    <label class="cf-label"><input type="radio" name="jawaban" value="0.4"> Sedikit Yakin</label>
+                    <label class="cf-label"><input type="radio" name="jawaban" value="0.2"> Kurang Yakin</label>
+                    <label class="cf-label"><input type="radio" name="jawaban" value="0.0"> Tidak Mengalami</label>
+                </div>
+                
+                <button type="submit" class="btn-submit">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

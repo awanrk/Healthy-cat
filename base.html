@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Cat - Sistem Pakar</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: url("{{ url_for('static', filename='Home_A.jpg') }}") center/cover fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === NAVBAR UTAMA === */
+        .navbar {
+            background: #ebdcb9;
+            padding: 10px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* -- 1. Bagian Kiri: Logo -- */
+        .nav-brand { z-index: 20; display: flex; align-items: center; }
+        .logo { display: flex; align-items: center; text-decoration: none; }
+        .navbar-logo { height: 60px; width: auto; transition: 0.3s; }
+        .navbar-logo:hover { transform: scale(1.05); }
+
+        /* -- 2. Bagian Tengah: Menu Utama (DESKTOP) -- */
+        .nav-links { 
+            list-style: none; 
+            display: flex; 
+            gap: 15px; 
+            align-items: center;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .nav-links a { text-decoration: none; color: #000; font-weight: 500; font-size: 15px; padding: 8px 20px; border-radius: 20px; transition: all 0.3s ease; }
+        .nav-links a:hover { background: rgba(168, 114, 51, 0.15); color: #a87233; }
+        .nav-links a.active { background: #a87233; color: white !important; font-weight: 600; box-shadow: 0 4px 10px rgba(168, 114, 51, 0.3); }
+
+        /* -- 3. Bagian Kanan: Wadah Auth & Hamburger -- */
+        .nav-right {
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            z-index: 20;
+        }
+
+        /* Autentikasi (Selalu Tampil) */
+        .auth-section { display: flex; align-items: center; gap: 10px; }
+        .btn-auth { text-decoration: none; color: #000; font-weight: 500; font-size: 15px; padding: 8px 22px; border-radius: 20px; transition: all 0.3s ease; text-align: center; display: inline-block; }
+        .btn-auth:hover { background: rgba(0, 0, 0, 0.08); color: #111; }
+        .btn-auth.active { background: #111; color: white !important; font-weight: 600; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+
+        /* Tombol Hamburger */
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 28px; color: #5c3a21; cursor: pointer; }
+
+        /* === MENU PROFIL USER (DESAIN MODERN) === */
+        .user-menu { 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            cursor: pointer; 
+            padding: 5px 15px 5px 5px; 
+            border-radius: 30px; 
+            background: rgba(255, 255, 255, 0.5); 
+            border: 1px solid rgba(168, 114, 51, 0.3);
+            transition: all 0.3s ease; 
+        }
+        .user-menu:hover { background: rgba(255, 255, 255, 0.9); box-shadow: 0 4px 10px rgba(168, 114, 51, 0.15); transform: translateY(-2px); }
+        .user-avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .username-text { font-weight: 600; color: #5c3a21; font-size: 14px; margin-right: 5px; }
+
+        .dropdown-content { display: none; position: absolute; right: 0; top: 125%; background-color: #fff; min-width: 220px; box-shadow: 0px 8px 25px rgba(0,0,0,0.15); z-index: 1001; border-radius: 15px; overflow: hidden; border: 1px solid #eee; text-align: left;}
+        .dropdown-content.show { display: block; animation: slideDown 0.2s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .dropdown-content a { color: #333; padding: 12px 16px; text-decoration: none; display: block; font-size: 14px; transition: 0.2s; border-bottom: 1px solid #f5f5f5; }
+        .dropdown-content a:hover { background-color: #f8f1e3; color: #a87233; font-weight: 600; padding-left: 20px; }
+        .dropdown-content a i { width: 25px; color: #a87233; }
+
+        main { flex-grow: 1; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 900px) {
+            .navbar { padding: 15px 20px; }
+            .mobile-menu-btn { display: block; } 
+            
+            /* Laci Dropdown Menu Utama */
+            .nav-links { 
+                position: absolute; 
+                top: 100%; 
+                left: 0;
+                width: 100%;
+                background: #ebdcb9; 
+                transform: none; 
+                flex-direction: column; 
+                padding: 10px 0; 
+                gap: 5px; 
+                box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+                border-top: 1px solid rgba(168, 114, 51, 0.2);
+                display: none !important; 
+            }
+
+            .nav-links.active { display: flex !important; animation: slideDown 0.3s ease-out; }
+            
+            /* Tombol menu jadi lonjong (Pill) di layar HP */
+            .nav-links a { 
+                border-radius: 25px; 
+                padding: 12px 20px; 
+                display: block; 
+                text-align: center; 
+                margin: 0 20px; 
+                border-bottom: none; 
+            }
+            .nav-links a.active { box-shadow: 0 4px 10px rgba(168, 114, 51, 0.3); }
+        }
+
+        /* Penyesuaian Ekstra untuk Layar HP yg Sangat Kecil (Lebar < 500px) */
+        @media (max-width: 500px) {
+            .navbar-logo { height: 40px; } 
+            .mobile-menu-btn { font-size: 24px; } 
+            
+            .nav-right { gap: 10px; }
+            .username-text { display: none; } 
+            .user-menu { padding: 4px; border-radius: 50%; }
+            .user-avatar { width: 30px; height: 30px; }
+            .btn-auth { padding: 6px 12px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="/" class="logo">
+                <img src="{{ url_for('static', filename='logo_healthycat.png') }}" alt="Logo" class="navbar-logo" onerror="this.style.display='none'">
+            </a>
+        </div>
+        
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/diagnosis" class="{% if request.path == '/diagnosis' %}active{% endif %}">Diagnosis</a></li>
+            <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
+            <li><a href="/skin-conditions" class="{% if request.path == '/skin-conditions' %}active{% endif %}">Skin Conditions</a></li>
+            <li><a href="/about" class="{% if request.path == '/about' %}active{% endif %}">About Us</a></li>
+            <li><a href="/faq" class="{% if request.path == '/faq' %}active{% endif %}">FAQ</a></li>
+        </ul>
+
+        <div class="nav-right">
+            <div class="auth-section" id="navAuth">
+                {% if session.username %}
+                    <div class="user-menu" id="userMenuBtn">
+                        <img src="https://ui-avatars.com/api/?name={{ session.username }}&background=a87233&color=fff&bold=true" alt="Avatar" class="user-avatar">
+                        <span class="username-text">{{ session.username }}</span>
+                        
+                        <div class="dropdown-content" id="userDropdown">
+                            <div style="padding: 12px 16px; background: #fcfcfc; border-bottom: 1px solid #eee;">
+                                <p style="font-size: 11px; color: #888; margin-bottom: 2px;">Masuk sebagai:</p>
+                                <p style="font-size: 14px; font-weight: 700; color: #a87233; margin: 0;">{{ session.username }}</p>
+                            </div>
+                            {% if session.role == 'admin' %}
+                                <a href="/admin"><i class="fa-solid fa-database"></i> Kelola Data</a>
+                                <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i> Semua Riwayat</a>
+                            {% else %}
+                                <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Saya</a>
+                            {% endif %}
+                            <a href="/ganti-password"><i class="fa-solid fa-key"></i> Ganti Password</a>
+                            <a href="/logout" style="color: #d9534f; font-weight: 600;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="/login" class="btn-auth {% if request.path == '/login' %}active{% endif %}">Login</a>
+                    <a href="/register" class="btn-auth {% if request.path == '/register' %}active{% endif %}">Register</a>
+                {% endif %}
+            </div>
+
+            <button class="mobile-menu-btn" id="mobileToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Script Mobile Hamburger
+            const mobileToggle = document.getElementById('mobileToggle');
+            const navLinks = document.getElementById('navLinks');
+            const icon = mobileToggle.querySelector('i');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function(e) {
+                    navLinks.classList.toggle('active');
+                    if (navLinks.classList.contains('active')) {
+                        icon.classList.replace('fa-bars', 'fa-xmark');
+                    } else {
+                        icon.classList.replace('fa-xmark', 'fa-bars');
+                    }
+                    e.stopPropagation(); // Mencegah klik bocor
+                });
+            }
+
+            // Script Dropdown Profil
+            const btn = document.getElementById('userMenuBtn');
+            const dropdown = document.getElementById('userDropdown');
+            if (btn && dropdown) {
+                btn.addEventListener('click', function(event) {
+                    btn.classList.toggle('active');
+                    dropdown.classList.toggle('show');
+                    
+                    // Tutup menu hamburger jika profil diklik (di HP)
+                    if (navLinks && navLinks.classList.contains('active')) {
+                        navLinks.classList.remove('active');
+                        icon.classList.replace('fa-xmark', 'fa-bars');
+                    }
+                    event.stopPropagation(); 
+                });
+            }
+
+            // Klik di luar untuk menutup semua menu dropdown
+            document.addEventListener('click', function(event) {
+                if (btn && !btn.contains(event.target)) {
+                    btn.classList.remove('active');
+                    dropdown.classList.remove('show');
+                }
+                if (mobileToggle && !mobileToggle.contains(event.target) && !navLinks.contains(event.target)) {
+                    navLinks.classList.remove('active');
+                    if(icon) icon.classList.replace('fa-xmark', 'fa-bars');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

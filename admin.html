@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- PEMBUNGKUS & KARTU ADMIN --- */
+    .admin-wrapper { padding: 30px 20px; display: flex; flex-direction: column; align-items: center; }
+
+    .glass-card-admin { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 15px; padding: 30px; width: 100%; max-width: 800px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); margin-bottom: 30px; overflow: hidden; box-sizing: border-box; }
+
+    .admin-header { text-align: center; color: #5c3a21; margin-bottom: 25px; font-weight: 700; font-size: 28px; }
+
+    /* --- TAB NAVIGASI --- */
+    .admin-tabs { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 25px; overflow-x: auto; }
+    .tab-btn { flex: 1; padding: 12px 15px; text-align: center; background: none; border: none; border-bottom: 3px solid transparent; font-weight: 600; color: #888; cursor: pointer; transition: 0.3s; white-space: nowrap; font-size: 15px; }
+    .tab-btn:hover { color: #a87233; }
+    .tab-btn.active { color: #a87233; border-bottom-color: #a87233; }
+
+    .tab-content { display: none; animation: fadeIn 0.4s ease-in-out; }
+    .tab-content.active { display: block; }
+
+    /* --- FORM INPUT --- */
+    .form-group { margin-bottom: 15px; }
+    .form-input, .form-select { width: 100%; padding: 12px 15px; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; transition: 0.3s; box-sizing: border-box; max-width: 100%; }
+    .form-input:focus, .form-select:focus { border-color: #a87233; box-shadow: 0 0 5px rgba(168, 114, 51, 0.3); }
+
+    .row-mb-md { display: flex; gap: 10px; }
+    .row-mb-md .form-input { width: 50%; }
+
+    /* --- TOMBOL --- */
+    .btn-submit { background: #27ae60; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.3s; display: block; width: 100%; }
+    .btn-submit:hover { background: #219653; }
+
+    .btn-update { background: #f39c12; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.3s; display: block; width: 100%; }
+    .btn-update:hover { background: #e67e22; }
+
+    /* --- TABEL --- */
+    .table-responsive { width: 100%; overflow-x: auto; margin-top: 20px; border-radius: 8px; border: 1px solid #eee; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th { background: #333; color: white; padding: 12px; text-align: left; font-size: 14px; }
+    td { padding: 12px; border-bottom: 1px solid #eee; color: #444; font-size: 13px; vertical-align: middle; }
+    tr:hover { background: #f9f9f9; }
+
+    /* Tombol Aksi dalam Tabel */
+    .action-btns { display: flex; gap: 12px; justify-content: center; }
+    .btn-edit { color: #f39c12; font-size: 18px; text-decoration: none; transition: 0.2s; background: none; border: none; cursor: pointer; padding: 0; }
+    .btn-edit:hover { color: #e67e22; transform: scale(1.1); }
+    .btn-delete { color: #d9534f; font-size: 18px; text-decoration: none; transition: 0.2s; }
+    .btn-delete:hover { color: #c9302c; transform: scale(1.1); display: inline-block; }
+
+    /* --- MODAL POP-UP EDIT --- */
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+    .modal-content { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 15px; width: 100%; max-width: 500px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease-out; }
+    .close-btn { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; transition: 0.2s; }
+    .close-btn:hover { color: #d9534f; }
+
+    /* --- RESPONSIVE HP --- */
+    @media (max-width: 600px) {
+        .glass-card-admin { padding: 15px 10px; }
+        .admin-header { font-size: 20px; margin-bottom: 15px; }
+        .tab-btn { font-size: 12px; padding: 10px 5px; }
+        .form-input, .form-select, .btn-submit, .btn-update { font-size: 13px; padding: 10px; }
+        th, td { font-size: 12px; padding: 8px; }
+        .modal-content { padding: 20px; }
+    }
+</style>
+
+<div class="admin-wrapper">
+    <div class="glass-card-admin">
+        <h2 class="admin-header"><i class="fa-solid fa-user-gear"></i> Dasbor Admin</h2>
+
+        <div class="admin-tabs">
+            <button id="btn-tab-penyakit" class="tab-btn active" onclick="openTab(event, 'tab-penyakit')">Data Penyakit</button>
+            <button id="btn-tab-gejala" class="tab-btn" onclick="openTab(event, 'tab-gejala')">Data Gejala</button>
+            <button id="btn-tab-aturan" class="tab-btn" onclick="openTab(event, 'tab-aturan')">Basis Pengetahuan</button>
+        </div>
+
+        <div id="tab-penyakit" class="tab-content active">
+            <h3 style="margin-bottom: 15px; color: #333;">Tambah Penyakit & Foto</h3>
+            <form action="/admin/tambah_penyakit" method="POST" enctype="multipart/form-data">
+                <div class="form-group"><input type="text" name="kode" class="form-input" placeholder="Kode (Contoh: P01)" required></div>
+                <div class="form-group"><input type="text" name="nama" class="form-input" placeholder="Nama Penyakit" required></div>
+                <div class="form-group"><textarea name="deskripsi" class="form-input" rows="3" placeholder="Deskripsi/Penjelasan Singkat"></textarea></div>
+                <div class="form-group"><textarea name="solusi" class="form-input" rows="3" placeholder="Saran/Solusi Penanganan"></textarea></div>
+                <div class="form-group">
+                    <label style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">Upload Foto Penyakit (Opsional):</label>
+                    <input type="file" name="gambar" class="form-input" accept="image/*">
+                </div>
+                <button type="submit" class="btn-submit">Simpan Penyakit</button>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; width: 70px;">Foto</th>
+                            <th>Kode</th>
+                            <th>Nama Penyakit</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in penyakit %}
+                        <tr>
+                            <td style="text-align: center;">
+                                <img src="{{ url_for('static', filename=p.gambar if (p.gambar and p.gambar.strip() != '') else 'default.jpg') }}" 
+                                alt="Foto" width="50" height="50" style="object-fit: cover; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                            </td>
+                            <td><strong>{{ p.kode_penyakit }}</strong></td>
+                            <td>{{ p.nama_penyakit }}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit"
+                                        data-kode="{{ p.kode_penyakit }}" data-nama="{{ p.nama_penyakit }}"
+                                        data-desk="{{ p.deskripsi }}" data-sol="{{ p.solusi }}"
+                                        onclick="bukaEditPenyakit(this)"><i class="fa-solid fa-pen-to-square"></i></button>
+
+                                    <a href="/admin/hapus_penyakit/{{ p.kode_penyakit }}" class="btn-delete" onclick="return confirm('Yakin ingin menghapus penyakit ini? Semua aturan terkait juga akan terhapus.')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-gejala" class="tab-content">
+            <h3 style="margin-bottom: 15px; color: #333;">Tambah Data Gejala & Foto</h3>
+            <form action="/admin/tambah_gejala" method="POST" enctype="multipart/form-data">
+                <div class="form-group"><input type="text" name="kode_gejala" class="form-input" placeholder="Kode (Contoh: G01)" required></div>
+                <div class="form-group"><input type="text" name="nama_gejala" class="form-input" placeholder="Deskripsi Gejala" required></div>
+                <div class="form-group">
+                    <label style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">Upload Foto Gejala (Opsional):</label>
+                    <input type="file" name="gambar_gejala" class="form-input" accept="image/*">
+                </div>
+                <button type="submit" class="btn-submit">Simpan Gejala</button>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; width: 70px;">Foto</th>
+                            <th>Kode</th>
+                            <th>Deskripsi Gejala</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for g in gejala %}
+                        <tr>
+                            <td style="text-align: center;">
+                                <img src="{{ url_for('static', filename=g.gambar if (g.gambar and g.gambar.strip() != '') else 'default.jpg') }}" 
+                                alt="Foto" width="50" height="50" style="object-fit: cover; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                            </td>
+                            <td><strong>{{ g.kode_gejala }}</strong></td>
+                            <td>{{ g.nama_gejala }}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit"
+                                        data-kode="{{ g.kode_gejala }}" data-nama="{{ g.nama_gejala }}"
+                                        onclick="bukaEditGejala(this)"><i class="fa-solid fa-pen-to-square"></i></button>
+
+                                    <a href="/admin/hapus_gejala/{{ g.kode_gejala }}" class="btn-delete" onclick="return confirm('Yakin ingin menghapus gejala ini?')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-aturan" class="tab-content">
+            <h3 style="margin-bottom: 15px; color: #333;">Input Basis Pengetahuan</h3>
+            <form action="/admin/tambah_aturan" method="POST">
+                <div class="form-group">
+                    <select name="kode_gejala" class="form-select" required>
+                        <option value="">-- Pilih Gejala --</option>
+                        {% for g in gejala %}<option value="{{ g.kode_gejala }}">[{{ g.kode_gejala }}] {{ g.nama_gejala }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select name="kode_penyakit" class="form-select" required>
+                        <option value="">-- Pilih Penyakit --</option>
+                        {% for p in penyakit %}<option value="{{ p.kode_penyakit }}">[{{ p.kode_penyakit }}] {{ p.nama_penyakit }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group row-mb-md">
+                    <input type="number" step="0.1" min="0" max="1" name="mb" class="form-input" placeholder="Nilai MB" required>
+                    <input type="number" step="0.1" min="0" max="1" name="md" class="form-input" placeholder="Nilai MD" required>
+                </div>
+                <button type="submit" class="btn-submit">Buat Aturan</button>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Penyakit</th><th>Gejala</th><th>MB-MD</th><th style="text-align: center;">Aksi</th></tr></thead>
+                    <tbody>
+                        {% for a in aturan %}
+                        <tr>
+                            <td><strong>{{ a.nama_penyakit }}</strong></td>
+                            <td>{{ a.nama_gejala }}</td>
+                            <td><span style="background: #ebdcb9; color:#5c3a21; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px;">{{ a.mb }} - {{ a.md }}</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button type="button" class="btn-edit"
+                                        data-kp="{{ a.kode_penyakit }}" data-kg="{{ a.kode_gejala }}"
+                                        data-mb="{{ a.mb }}" data-md="{{ a.md }}"
+                                        onclick="bukaEditAturan(this)"><i class="fa-solid fa-pen-to-square"></i></button>
+
+                                    <a href="/admin/hapus_aturan/{{ a.kode_penyakit }}/{{ a.kode_gejala }}" class="btn-delete" onclick="return confirm('Hapus aturan ini?')"><i class="fa-solid fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalEditPenyakit" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="tutupModal('modalEditPenyakit')">&times;</span>
+        <h3 style="margin-bottom: 20px; color: #f39c12;"><i class="fa-solid fa-pen-to-square"></i> Edit Penyakit</h3>
+        <form action="/admin/edit_penyakit" method="POST" enctype="multipart/form-data">
+            <div class="form-group"><input type="text" id="e_kode_penyakit" name="kode" class="form-input" readonly style="background: #eee;"></div>
+            <div class="form-group"><input type="text" id="e_nama_penyakit" name="nama" class="form-input" required></div>
+            <div class="form-group"><textarea id="e_desk_penyakit" name="deskripsi" class="form-input" rows="3" placeholder="Deskripsi/Penjelasan Singkat"></textarea></div>
+            <div class="form-group"><textarea id="e_sol_penyakit" name="solusi" class="form-input" rows="3" placeholder="Saran/Solusi Penanganan"></textarea></div>
+            <div class="form-group">
+                <label style="font-size: 12px; color: #666; margin-bottom: 5px; display: block;">Update Foto (Biarkan kosong jika tidak diganti):</label>
+                <input type="file" name="gambar" class="form-input" accept="image/*">
+            </div>
+            <button type="submit" class="btn-update">Update Penyakit</button>
+        </form>
+    </div>
+</div>
+
+<div id="modalEditGejala" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="tutupModal('modalEditGejala')">&times;</span>
+        <h3 style="margin-bottom: 20px; color: #f39c12;"><i class="fa-solid fa-pen-to-square"></i> Edit Gejala</h3>
+        <form action="/admin/edit_gejala" method="POST" enctype="multipart/form-data">
+            <div class="form-group"><input type="text" id="e_kode_gejala" name="kode_gejala" class="form-input" readonly style="background: #eee;"></div>
+            <div class="form-group"><input type="text" id="e_nama_gejala" name="nama_gejala" class="form-input" required></div>
+            <div class="form-group">
+                <label style="font-size: 12px; color: #666; margin-bottom: 5px; display: block;">Update Foto (Biarkan kosong jika tidak diganti):</label>
+                <input type="file" name="gambar_gejala" class="form-input" accept="image/*">
+            </div>
+            <button type="submit" class="btn-update">Update Gejala</button>
+        </form>
+    </div>
+</div>
+
+<div id="modalEditAturan" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="tutupModal('modalEditAturan')">&times;</span>
+        <h3 style="margin-bottom: 20px; color: #f39c12;"><i class="fa-solid fa-pen-to-square"></i> Edit Aturan (CF)</h3>
+        <form action="/admin/edit_aturan" method="POST">
+            <input type="hidden" id="e_kp_aturan" name="kode_penyakit">
+            <input type="hidden" id="e_kg_aturan" name="kode_gejala">
+            <p style="font-size: 13px; color: #555; margin-bottom: 15px;">Ubah nilai MB dan MD untuk aturan ini.</p>
+            <div class="form-group row-mb-md">
+                <input type="number" step="0.1" min="0" max="1" id="e_mb_aturan" name="mb" class="form-input" required>
+                <input type="number" step="0.1" min="0" max="1" id="e_md_aturan" name="md" class="form-input" required>
+            </div>
+            <button type="submit" class="btn-update">Update Aturan</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 1. Script Ganti Tab & Simpan Riwayat Aktif ke LocalStorage
+    function openTab(evt, tabName) {
+        let tabcontent = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+            tabcontent[i].classList.remove("active");
+        }
+        let tablinks = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        document.getElementById(tabName).classList.add("active");
+
+        if (evt) {
+            evt.currentTarget.className += " active";
+        }
+
+        // Simpan tab ID ke memori browser
+        localStorage.setItem('activeTab', tabName);
+    }
+
+    // Panggil otomatis tab yang terakhir dibuka saat halaman selesai di-refresh
+    document.addEventListener("DOMContentLoaded", function() {
+        let lastActiveTab = localStorage.getItem('activeTab');
+        if (lastActiveTab) {
+            // Hilangkan default active di Penyakit jika tab terakhir bukan penyakit
+            let defaultBtn = document.getElementById("btn-tab-penyakit");
+            let defaultContent = document.getElementById("tab-penyakit");
+            if (defaultBtn) defaultBtn.className = defaultBtn.className.replace(" active", "");
+            if (defaultContent) {
+                defaultContent.style.display = "none";
+                defaultContent.classList.remove("active");
+            }
+
+            // Aktifkan tab terakhir
+            let targetBtn = document.getElementById("btn-" + lastActiveTab);
+            if (targetBtn) {
+                targetBtn.className += " active";
+            }
+            openTab(null, lastActiveTab);
+        }
+    });
+
+    // 2. Script Buka Modal & Isi Form
+    function bukaEditPenyakit(btn) {
+        document.getElementById('e_kode_penyakit').value = btn.getAttribute('data-kode');
+        document.getElementById('e_nama_penyakit').value = btn.getAttribute('data-nama');
+        document.getElementById('e_desk_penyakit').value = btn.getAttribute('data-desk');
+        document.getElementById('e_sol_penyakit').value = btn.getAttribute('data-sol');
+        document.getElementById('modalEditPenyakit').style.display = 'flex';
+    }
+
+    function bukaEditGejala(btn) {
+        document.getElementById('e_kode_gejala').value = btn.getAttribute('data-kode');
+        document.getElementById('e_nama_gejala').value = btn.getAttribute('data-nama');
+        document.getElementById('modalEditGejala').style.display = 'flex';
+    }
+
+    function bukaEditAturan(btn) {
+        document.getElementById('e_kp_aturan').value = btn.getAttribute('data-kp');
+        document.getElementById('e_kg_aturan').value = btn.getAttribute('data-kg');
+        document.getElementById('e_mb_aturan').value = btn.getAttribute('data-mb');
+        document.getElementById('e_md_aturan').value = btn.getAttribute('data-md');
+        document.getElementById('modalEditAturan').style.display = 'flex';
+    }
+
+    // 3. Script Tutup Modal
+    function tutupModal(idModal) {
+        document.getElementById(idModal).style.display = 'none';
+    }
+
+    // 4. Tutup modal kalau klik area kosong di luar kotak
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}

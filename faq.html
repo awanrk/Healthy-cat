@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .page-wrapper { display: flex; justify-content: center; align-items: flex-start; min-height: 80vh; padding: 40px 20px; }
+    .glass-card-page { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); border-radius: 20px; padding: 40px; width: 100%; max-width: 800px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15); box-sizing: border-box; }
+    .page-title { color: #111; font-size: 32px; font-weight: 700; margin-bottom: 25px; text-align: center; }
+    .acc-item { margin-bottom: 15px; border: 1px solid rgba(168, 114, 51, 0.3); border-radius: 12px; background: rgba(255,255,255,0.5); overflow: hidden; }
+    .acc-btn { width: 100%; text-align: left; background: none; border: none; padding: 15px 20px; font-size: 16px; font-weight: 600; color: #333; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+    .acc-btn:hover { background: rgba(168, 114, 51, 0.1); color: #a87233; }
+    .acc-btn.active { background: #ebdcb9; color: #5c3a21; }
+    .acc-icon { transition: transform 0.3s; color: #111; }
+    .acc-btn.active .acc-icon { transform: rotate(180deg); }
+    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+    .acc-inner { padding: 15px 20px; font-size: 14px; color: #555; line-height: 1.6; border-top: 1px solid rgba(168, 114, 51, 0.2); background: rgba(255,255,255,0.8); }
+
+    @media (max-width: 600px) {
+        .page-wrapper { padding: 20px 15px; } 
+        .glass-card-page { padding: 25px 15px; border-radius: 15px; }
+        .page-title { font-size: 24px; margin-bottom: 20px; } 
+        .acc-btn { font-size: 14px; padding: 12px 15px; }
+        .acc-inner { font-size: 13px; padding: 12px 15px; }
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="glass-card-page">
+        <h2 class="page-title"></i> Frequently Asked Questions</h2>
+
+        <div class="acc-item">
+            <button class="acc-btn">Apa itu Healthy Cat? <i class="fa-solid fa-chevron-down acc-icon"></i></button>
+            <div class="acc-content"><div class="acc-inner">Healthy Cat adalah sistem pakar yang dirancang untuk membantu pemilik kucing 
+                melakukan deteksi dini terhadap penyakit kulit pada kucing peliharaan mereka berdasarkan gejala yang dialami.</div></div>
+        </div>
+
+        <div class="acc-item">
+            <button class="acc-btn">Bagaimana cara sistem ini mendiagnosis? <i class="fa-solid fa-chevron-down acc-icon"></i></button>
+            <div class="acc-content"><div class="acc-inner">Sistem ini menggunakan metode <strong>Certainty Factor</strong>. Anda akan diminta 
+                untuk menjawab tingkat keyakinan terhadap gejala yang dialami kucing Anda. Sistem akan menghitung persentase keyakinan penyakit berdasarkan jawaban tersebut.</div></div>
+        </div>
+
+        <div class="acc-item">
+            <button class="acc-btn">Apakah hasil diagnosis 100% akurat? <i class="fa-solid fa-chevron-down acc-icon"></i></button>
+            <div class="acc-content"><div class="acc-inner">Hasil diagnosis ini bersifat sebagai <strong>deteksi awal (screening)</strong>. Untuk 
+                hasil yang pasti dan penanganan medis yang tepat, kami sangat menyarankan Anda untuk tetap memeriksakan kucing Anda ke Dokter Hewan (Vet) terdekat.</div></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const accBtns = document.querySelectorAll('.acc-btn');
+        accBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+                if (content.style.maxHeight) { content.style.maxHeight = null; } 
+                else { content.style.maxHeight = content.scrollHeight + "px"; }
+            });
+        });
+    });
+</script>
+{% endblock %}

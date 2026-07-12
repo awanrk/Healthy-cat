@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- PEMBUNGKUS UTAMA --- */
+    .skin-wrapper { padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 80vh; }
+
+    .glass-card-skin { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 15px; padding: 40px; width: 100%; max-width: 850px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+
+    .glass-card-skin h2 { text-align: center; color: #111; font-weight: 700; font-size: 32px; margin-bottom: 30px; }
+
+    /* --- GAYA ACCORDION (MENU LIPAT) --- */
+    .accordion-item { background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(168, 114, 51, 0.2); border-radius: 12px; margin-bottom: 15px; overflow: hidden; transition: 0.3s; }
+
+    .accordion-header { width: 100%; text-align: left; background: transparent; border: none; padding: 18px 25px; font-size: 18px; font-weight: 600; color: #333; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
+    .accordion-header:hover { background: rgba(168, 114, 51, 0.05); color: #a87233; }
+    .accordion-header.active { background: rgba(168, 114, 51, 0.1); color: #a87233; border-bottom: 1px solid rgba(168, 114, 51, 0.1); }
+    
+    .accordion-header i { transition: transform 0.3s ease; }
+    .accordion-header.active i { transform: rotate(180deg); }
+
+    .accordion-body { padding: 0 25px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; }
+    
+    .accordion-body.show { padding: 25px; max-height: 2000px; transition: max-height 0.5s ease-in, padding 0.3s ease; }
+
+    /* --- LAYOUT FOTO & TEKS --- */
+    .disease-content { display: flex; flex-direction: column; gap: 25px; }
+    
+    .disease-image-box { 
+        width: 100%; 
+        display: flex; 
+        justify-content: center; /* Memaksa isi kotak berada tepat di tengah */
+    }
+    
+    .disease-image-box img { 
+        width: 50%; /* FOTO DIPERKECIL JADI 70% */
+        max-height: 380px; 
+        object-fit: cover; 
+        border-radius: 12px; 
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15); 
+        margin: 0 auto; /* Menjaga foto di tengah */
+    }
+    
+    .disease-text-box { width: 100%; }
+
+    /* --- TIPOGRAFI --- */
+    .content-section { margin-bottom: 20px; }
+    .content-section:last-child { margin-bottom: 0; }
+    .content-title { font-size: 15px; font-weight: 700; color: #5c3a21; margin-bottom: 8px; }
+    .content-text { font-size: 14.5px; color: #444; line-height: 1.7; text-align: justify; }
+    
+    .gejala-list { margin-left: 20px; margin-top: 5px; }
+    .gejala-list li { font-size: 14.5px; color: #444; margin-bottom: 8px; line-height: 1.6; }
+
+    /* --- RESPONSIVE HP --- */
+    @media (max-width: 768px) {
+        .skin-wrapper { padding: 20px 15px; }
+        .glass-card-skin { padding: 25px 15px; }
+        .glass-card-skin h2 { font-size: 24px; margin-bottom: 20px; }
+        
+        .accordion-header { padding: 15px; font-size: 15px; }
+        .accordion-body.show { padding: 15px; }
+        
+        /* Penyesuaian Foto di HP agar tidak terlalu kekecilan */
+        .disease-image-box img { 
+            width: 85%; /* Di HP 85% agar masih jelas dilihat */
+            max-height: 220px; 
+        }
+        .disease-content { gap: 15px; }
+        
+        .content-title { font-size: 14px; }
+        .content-text, .gejala-list li { font-size: 13.5px; }
+    }
+</style>
+
+<div class="skin-wrapper">
+    <div class="glass-card-skin">
+        <h2 style="margin-bottom: 5px;"></i> Skin Conditions</h2>
+        <p style="text-align: center; color: #666; font-size: 14px; margin-bottom: 30px;">Klik pada nama penyakit untuk melihat detail, gejala, dan saran penanganan.</p>
+        
+        {% if daftar_penyakit %}
+            {% for p in daftar_penyakit %}
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    {{ p.nama_penyakit }}
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                
+                <div class="accordion-body">
+                    <div class="disease-content">
+                        
+                        <div class="disease-image-box">
+                            <img src="{{ url_for('static', filename=p.gambar) }}" alt="Foto {{ p.nama_penyakit }}" onerror="this.style.display='none'">
+                        </div>
+
+                        <div class="disease-text-box">
+                            <div class="content-section">
+                                <div class="content-title">Deskripsi:</div>
+                                <div class="content-text">{{ p.deskripsi }}</div>
+                            </div>
+                            
+                            <div class="content-section">
+                                <div class="content-title">Gejala Umum:</div>
+                                <ul class="gejala-list">
+                                    {% if p.gejala_list %}
+                                        {% for gejala in p.gejala_list %}
+                                            <li>{{ gejala }}</li>
+                                        {% endfor %}
+                                    {% else %}
+                                        <li>Belum ada data gejala terkait penyakit ini.</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            
+                            <div class="content-section">
+                                <div class="content-title">Saran Penanganan:</div>
+                                <div class="content-text">{{ p.solusi | nl2br }}</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #777;">Data penyakit belum tersedia.</p>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    function toggleAccordion(btn) {
+        btn.classList.toggle("active");
+        var body = btn.nextElementSibling;
+        if (body.classList.contains("show")) {
+            body.classList.remove("show");
+        } else {
+            body.classList.add("show");
+        }
+    }
+</script>
+{% endblock %}

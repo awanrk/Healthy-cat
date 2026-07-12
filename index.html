@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* --- PEMBUNGKUS UTAMA BERANDA --- */
+    .home-hero {
+        display: flex;
+        justify-content: flex-end; /* Memaksa konten berada di sebelah kanan */
+        align-items: center;
+        min-height: 80vh;
+        padding-right: 12%; /* Jarak dari ujung kanan layar */
+    }
+
+    /* --- KONTEN TEKS & TOMBOL --- */
+    .hero-content {
+        text-align: center;
+        max-width: 450px;
+        width: 100%;
+        animation: fadeInRight 0.8s ease-out; /* Animasi masuk yang halus */
+    }
+
+    .hero-title {
+        color: #ffffff;
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+        text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.6); /* Efek bayangan agar teks terbaca jelas di atas gambar */
+    }
+
+    .hero-subtitle {
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* --- TOMBOL START DIAGNOSIS --- */
+    .btn-start-diag {
+        display: inline-block;
+        background: #ebdcb9; /* Warna krem senada dengan navbar */
+        color: #111;
+        padding: 15px 0;
+        width: 100%; /* Tombol memanjang sesuai contoh asli */
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        transition: 0.3s;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-start-diag:hover {
+        background: #d4c49f;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes fadeInRight {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* --- RESPONSIVE UNTUK HP --- */
+    @media (max-width: 768px) {
+        .home-hero {
+            justify-content: center; /* Di HP pindah ke tengah */
+            padding-right: 0;
+            padding: 20px;
+        }
+        .hero-title { font-size: 38px; }
+        .hero-subtitle { font-size: 16px; }
+    }
+</style>
+
+<div class="home-hero">
+    <div class="hero-content">
+        <h1 class="hero-title">HEALTHY CAT</h1>
+        <p class="hero-subtitle">Diagnosis Cepat, Kucing Sehat</p>
+        <a href="/diagnosis" class="btn-start-diag">Start Diagnosis</a>
+    </div>
+</div>
+{% endblock %}

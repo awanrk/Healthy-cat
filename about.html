@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .glass-card-about {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        padding: 50px;
+        margin: 40px auto;
+        max-width: 950px;
+    }
+
+    h1 { text-align: center; font-weight: 700; margin-bottom: 40px; color: #111; font-size: 32px; }
+    h3 { font-size: 20px; margin-bottom: 15px; font-weight: 700; color: #222; }
+    
+    /* Panel Abu Terang Seperti di FAQ */
+    .about-panel {
+        background: rgba(255, 255, 255, 0.3); /* Abu terang transparan */
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .about-panel p { font-size: 15px; line-height: 1.7; margin-bottom: 15px; text-align: justify; color: #111; }
+    .about-panel p:last-child { margin-bottom: 0; }
+
+    /* Expert Section */
+    .expert { display: flex; gap: 40px; align-items: flex-start; margin-top: 20px; }
+    .expert-img { flex: 0 0 220px; text-align: center; }
+    .expert-img img { width: 100%; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border: 0px solid white; }
+    .expert-info { flex: 1; }
+
+    /* ==============================================
+       RESPONSIVE KHUSUS HP (PENGECILAN HURUF & KOTAK)
+       ============================================== */
+    @media (max-width: 768px) {
+        /* Memberi jarak aman agar kotak tidak menempel ujung layar */
+        .glass-card-about {
+            margin: 20px 15px; 
+            padding: 30px 20px; 
+        }
+
+        /* Mengecilkan Judul Utama */
+        h1 { font-size: 24px; margin-bottom: 25px; }
+
+        /* Mengecilkan Sub-judul dan mempersempit panel */
+        .about-panel { padding: 18px; margin-bottom: 20px; }
+        h3 { font-size: 17px; margin-bottom: 10px; }
+        
+        /* Mengecilkan teks paragraf agar pas dibaca */
+        .about-panel p, .expert-info p { font-size: 13px; line-height: 1.6; }
+
+        /* Menyusun ulang foto dan teks dokter */
+        .expert { flex-direction: column; align-items: center; gap: 20px; margin-top: 10px; }
+        .expert-img { flex: 0 0 auto; width: 160px; } /* Foto dokter diperkecil sedikit */
+    }
+</style>
+
+<div class="glass-card-about">
+    <h1>ABOUT US</h1>
+    
+    <div class="about-panel">
+        <h3>Tentang Healthy Cat</h3>
+        <p>Selamat datang di HEALTHY CAT! Kami memahami betapa bingungnya rasanya saat kucing 
+            kesayangan Anda menunjukkan gejala masalah kulit. Sebagai sesama pencinta kucing, 
+            misi kami adalah memberikan kejelasan dan ketenangan pikiran bagi Anda.</p>
+        <p>Kami percaya bahwa setiap pemilik kucing berhak memiliki akses ke informasi yang mudah dipahami. 
+            Itulah mengapa kami menciptakan platform ini untuk membantu Anda memahami gejala yang dialami kucing Anda, 
+            dari mana saja dan kapan saja.</p>
+    </div>
+
+    <div class="about-panel">
+        <h3>Komitmen Kami</h3>
+        <p>Informasi yang Anda dapatkan di HEALTHY CAT disusun dari data yang terpercaya dan terverifikasi. 
+            Kami merancang sistem diagnosis yang terarah untuk membantu Anda mengambil langkah pertama dengan lebih percaya diri.</p>
+        <p>Namun, kami selalu menekankan satu hal yang paling penting: <strong>HEALTHY CAT bukanlah pengganti dokter hewan profesional.
+        </strong> Diagnosis akhir dan rencana perawatan harus selalu dikonsultasikan langsung dengan ahli medis hewan.</p>
+    </div>
+
+    <div class="about-panel">
+        <h3>Profil Pakar</h3>
+        <div class="expert">
+            <div class="expert-img">
+                <img src="{{ url_for('static', filename='dokter.jpg') }}" onerror="this.src='https://via.placeholder.com/220x280?text=No+Photo'">
+                <p style="text-align: center; font-weight: 700; margin-top: 15px; font-size: 14px; color: #222;">
+                    Dr. Taskara Danastri, S.K.H<br>
+                    <span style="font-weight: 400; font-size: 12px; color: #888;">Dokter Hewan</span>
+                </p>
+            </div>
+            <div class="expert-info">
+                <p>Dr. Taskara atau biasa dipanggil Dr. Rara adalah seorang dokter hewan berlisensi dengan pengalaman 
+                    luas di bidang kesehatan hewan peliharaan. Dengan dedikasinya setiap hari, ia memiliki pemahaman 
+                    mendalam tentang masalah kesehatan yang umum terjadi pada kucing, termasuk kondisi dermatologi.</p>
+                <p>Melalui kolaborasi dengan platform ini, Dr. Rara berharap dapat membantu lebih banyak pemilik 
+                    kucing untuk melakukan deteksi dini secara mandiri sebelum melakukan tindakan medis di klinik.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
